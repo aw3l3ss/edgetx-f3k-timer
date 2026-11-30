@@ -1,0 +1,58 @@
+name: Ошибка / Bug report
+description: Скрипт ведёт себя не так, как описано в README
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Перед отправкой загляните в раздел «Частые проблемы» в README —
+        чаще всего виноват старый `.luac` или язык голоса радио.
+  - type: input
+    id: radio
+    attributes:
+      label: Аппаратура / Radio
+      placeholder: FrSky X-Lite Pro
+    validations:
+      required: true
+  - type: input
+    id: edgetx
+    attributes:
+      label: Версия EdgeTX / EdgeTX version
+      placeholder: "2.11.7"
+    validations:
+      required: true
+  - type: input
+    id: script
+    attributes:
+      label: Версия скрипта / Script version
+      description: Видна в шапке меню настроек, например `v1.0`
+      placeholder: v1.0
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Что произошло / What happened
+      description: Если на экране рамка `ERR`, перепишите метку и текст из неё.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Как повторить / Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Что ожидалось / Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Дополнительно / Additional context
+      description: Фото экрана, файл `/SCRIPTS/f3k.cfg`, настройки таймеров модели.

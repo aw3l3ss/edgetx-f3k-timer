@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lua:
+    name: Lua ${{ matrix.lua }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # EdgeTX выполняет Lua 5.2; 5.4 — свежий десктопный Lua
+        lua: ["5.2.4", "5.4.8"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: leafo/gh-actions-lua@v13
+        with:
+          luaVersion: ${{ matrix.lua }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Синтаксис, линтер, тесты
+        run: ./test/run.sh
+
+  tools:
+    name: Инструменты
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: ffmpeg для теста конвертации звука
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Озвучка и архив релиза
+        run: python -m unittest discover -s tools -p 'test_*.py' -v
+      - name: Рендер экрана
+        run: python -m unittest discover -s tools/screenshots -p 'test_*.py' -v
+
+  hygiene:
+    name: Чистота дерева
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Нет кэша прошивки и мусора macOS
+        run: |
+          bad=$(git ls-files | grep -E '\.luac$|(^|/)\._|(^|/)\.DS_Store$' || true)
+          if [ -n "$bad" ]; then
+            echo "Лишние файлы в репозитории:"; echo "$bad"; exit 1
+          fi

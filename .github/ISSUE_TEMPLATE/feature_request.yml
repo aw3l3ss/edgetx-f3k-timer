@@ -1,0 +1,18 @@
+name: Идея / Feature request
+description: Предложить улучшение
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Что хотите / What
+      description: Что должно появиться или измениться.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Зачем / Why
+      description: Какая ситуация на поле или на соревнованиях за этим стоит.
+    validations:
+      required: true

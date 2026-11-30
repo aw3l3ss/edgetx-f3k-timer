@@ -1,0 +1,39 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: leafo/gh-actions-lua@v13
+        with:
+          luaVersion: "5.2.4"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Проверки
+        run: |
+          ./test/run.sh
+          python -m unittest discover -s tools -p 'test_*.py'
+          python -m unittest discover -s tools/screenshots -p 'test_*.py'
+      - name: Архив для SD-карты
+        run: tools/package.sh "$GITHUB_REF_NAME"
+      - name: Текст релиза из CHANGELOG
+        run: |
+          tools/release-notes.sh "${GITHUB_REF_NAME#v}" > notes.md
+          cat notes.md
+      - name: Релиз
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" dist/*.zip
+          --verify-tag
+          --title "F3K Timer $GITHUB_REF_NAME"
+          --notes-file notes.md
