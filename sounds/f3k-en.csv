@@ -1,0 +1,11 @@
+filename,text
+rstart.wav,Start of working time
+rend.wav,End of working time
+tur.wav,remaining
+fai.wav,F A I mode
+train.wav,Training mode
+cruise.wav,Cruise
+start.wav,Launch
+speed.wav,Speed
+therm.wav,Thermal
+brake.wav,Brake

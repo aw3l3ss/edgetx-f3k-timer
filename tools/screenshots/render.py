@@ -32,6 +32,8 @@ FONT_SPECS = {
     MIDSIZE: ("font_08x10.png", 8, 12, 12),
 }
 
+USAGE = "usage: python tools/screenshots/render.py build/frames.txt docs/images"
+
 BG = (0xC7, 0xD3, 0xB2)
 FG = (0x1F, 0x2A, 0x1F)
 
@@ -202,7 +204,7 @@ def save_png(bmp: Bitmap, path: Path, scale: int = 4, border: int = 2) -> None:
 
 def main(argv: list[str]) -> int:
     if len(argv) != 2:
-        print(__doc__.strip().splitlines()[2].strip(), file=sys.stderr)
+        print(USAGE, file=sys.stderr)
         return 2
     frames = parse_frames(Path(argv[0]).read_text(encoding="utf-8"))
     fonts = load_fonts(Path(".cache/fonts"))

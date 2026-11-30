@@ -38,6 +38,15 @@ def frames_of(path: Path) -> int:
         return w.getnframes()
 
 
+def peak_of(path: Path) -> int:
+    with wave.open(str(path), "rb") as w:
+        return max(abs(v) for v in array("h", w.readframes(w.getnframes())))
+
+
+# пик официальных паков EdgeTX ~0 dBFS; наши фразы приводятся к -0.1 dBFS
+TARGET_PEAK = int(32767 * 10 ** (-0.1 / 20))
+
+
 class LoadPhrases(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -78,6 +87,34 @@ class LoadPhrases(unittest.TestCase):
     def test_rejects_empty_text(self):
         with self.assertRaises(ValueError):
             bs.load_phrases(self.csv("a.wav,  "))
+
+    def test_langs_table(self):
+        # голоса и темп как у официальных паков EdgeTX ru и en
+        self.assertEqual(bs.LANGS["ru"].voice, "ru-RU-SvetlanaNeural")
+        self.assertEqual(bs.LANGS["ru"].rate, "+0%")
+        self.assertEqual(bs.LANGS["en"].voice, "en-IE-EmilyNeural")
+        self.assertEqual(bs.LANGS["en"].rate, "+10%")
+
+    def test_loads_all_phrases_en(self):
+        phrases = bs.load_phrases(ROOT / "sounds" / "f3k-en.csv", "en")
+        self.assertEqual(
+            {p.filename for p in phrases},
+            {p.filename for p in bs.load_phrases(ROOT / "sounds" / "f3k-ru.csv")},
+        )
+
+    def test_en_rejects_cyrillic_and_digits(self):
+        with self.assertRaises(ValueError):
+            bs.load_phrases(self.csv("x.wav,режим"), "en")
+        with self.assertRaises(ValueError):
+            bs.load_phrases(self.csv("y.wav,10 seconds"), "en")
+
+    def test_en_accepts_latin(self):
+        self.assertEqual(bs.load_phrases(self.csv("rstart.wav,Start of working time"), "en"),
+                         [bs.Phrase("rstart.wav", "Start of working time")])
+
+    def test_unknown_language(self):
+        with self.assertRaises(ValueError):
+            bs.load_phrases(self.csv("a.wav,abc"), "de")
 
 
 class Formats(unittest.TestCase):
@@ -128,6 +165,23 @@ class Formats(unittest.TestCase):
         bs.trim_silence(p)
         self.assertEqual(frames_of(p), int(0.01 * 16000) + int(0.3 * 16000) + int(0.01 * 16000))
 
+    def test_normalize_raises_quiet_phrase_to_official_peak(self):
+        # edge-tts отдаёт речь на 5-8 дБ тише официальных файлов
+        p = self.dir / "quiet.wav"
+        write_padded(p, lead_s=0.0, tone_s=0.3, tail_s=0.0)   # пик 10000
+        bs.normalize_peak(p)
+        self.assertAlmostEqual(peak_of(p), TARGET_PEAK, delta=1)
+        bs.check_wav(p)
+
+    def test_normalize_lowers_hot_phrase(self):
+        p = self.dir / "hot.wav"
+        samples = array("h", [32767, -32768] * 800)
+        with wave.open(str(p), "wb") as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000)
+            w.writeframes(samples.tobytes())
+        bs.normalize_peak(p)
+        self.assertLessEqual(peak_of(p), TARGET_PEAK + 1)
+
     def test_trim_silence_rejects_all_silent(self):
         p = self.dir / "silent.wav"
         write_wav(p, frames=16000)
@@ -170,6 +224,7 @@ class Build(unittest.TestCase):
         self.assertEqual(written, [self.out / "tur.wav"])
         bs.check_wav(self.out / "tur.wav")
         self.assertAlmostEqual(frames_of(self.out / "tur.wav") / 16000, 0.62, delta=0.01)
+        self.assertAlmostEqual(peak_of(self.out / "tur.wav"), TARGET_PEAK, delta=TARGET_PEAK * 0.02)
 
 
 if __name__ == "__main__":

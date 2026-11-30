@@ -34,8 +34,11 @@ CI гоняет то же самое на Lua 5.2 (как в EdgeTX) и 5.4.
   lua tools/screenshots/capture.lua > build/frames.txt
   python3 tools/screenshots/render.py build/frames.txt docs/images
   ```
-- **Новая фраза**: строка в `sounds/f3k-ru.csv` (имя до 6 символов, текст
-  только кириллицей), затем `python3 tools/build_sounds.py`.
+- **Новая фраза**: строка в `sounds/f3k-ru.csv` и `sounds/f3k-en.csv` (имя до
+  6 символов, текст только буквами своего языка, без цифр), затем
+  `python3 tools/build_sounds.py --lang ru` и `--lang en`. Фразы озвучиваются
+  голосами официальных паков и приводятся к их громкости — проверьте на слух в
+  склейке с официальными числами.
 - Сообщения коммитов: `тип: что сделано` — `feat`, `fix`, `docs`, `test`,
   `build`, `ci`, `chore`.
 
