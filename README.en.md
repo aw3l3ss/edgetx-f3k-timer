@@ -270,7 +270,8 @@ Exactly one module is loaded at a time: entering the menu unloads the screen and
 vice versa, followed by `collectgarbage()`.
 
 Releases are automatic: a `vX.Y.Z` tag runs the checks, `tools/package.sh` and
-publishes the archives with notes from the [CHANGELOG](CHANGELOG.md). See
+publishes the archives with bilingual notes from [CHANGELOG.en](CHANGELOG.en.md) and
+[CHANGELOG](CHANGELOG.md) (Russian). See
 [CONTRIBUTING](CONTRIBUTING.md) to propose a change.
 
 ## License

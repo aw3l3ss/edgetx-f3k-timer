@@ -271,8 +271,9 @@ Lua-машине монохромных аппаратур тесно, поэт�
 выгрузки вызывается `collectgarbage()`.
 
 Релиз собирается сам: тег `vX.Y.Z` запускает проверки, `tools/package.sh` и
-публикацию архивов с текстом из [CHANGELOG](CHANGELOG.md). Как предложить
-изменение — в [CONTRIBUTING](CONTRIBUTING.md).
+публикацию архивов с текстом на двух языках из [CHANGELOG](CHANGELOG.md) и
+[CHANGELOG.en](CHANGELOG.en.md). Как предложить изменение — в
+[CONTRIBUTING](CONTRIBUTING.md).
 
 ## Лицензия
 
