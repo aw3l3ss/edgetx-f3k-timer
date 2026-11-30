@@ -123,11 +123,12 @@ local function drawMenu()
   lcd.clear()
   lcd.drawFilledRectangle(0, 0, 128, 10)
   lcd.drawText(2, 1, "SETTINGS", SMLSIZE + INVERS)
-  -- свободная память Lua-машины: видно запас, пока настраиваешься
+  -- свободная память Lua-машины: видно запас, пока настраиваешься.
+  -- Больше 99K не показываем: трёхзначное число наезжает на EXIT=SAVE
   if getAvailableMemory ~= nil then
     local free = getAvailableMemory()
     if type(free) == "number" then
-      lcd.drawText(42, 1, "v1.0 " .. math.floor(free / 1024) .. "K",
+      lcd.drawText(42, 1, "v1.1 " .. math.min(99, math.floor(free / 1024)) .. "K",
                    SMLSIZE + INVERS)
     end
   end

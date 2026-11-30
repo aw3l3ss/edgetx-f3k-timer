@@ -1,5 +1,7 @@
 """Тесты растеризатора экрана. Синтетический шрифт вместо PNG EdgeTX."""
 
+import contextlib
+import io
 import unittest
 
 import render as r
@@ -81,6 +83,16 @@ class Frames(unittest.TestCase):
                   ("L", 0, 8, 127, 8, 64, 128)],
             "b": [],
         })
+
+
+class Cli(unittest.TestCase):
+    def test_main_without_args_prints_usage(self):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            code = r.main([])
+        self.assertEqual(code, 2)
+        self.assertIn("render.py", err.getvalue())
+        self.assertIn("frames.txt", err.getvalue())
 
 
 if __name__ == "__main__":

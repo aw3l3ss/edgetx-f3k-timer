@@ -1,5 +1,5 @@
 ---------------------------------------------------------------------
--- F3K Timer 1.0 -- EdgeTX 2.11, ч/б экран 128x64 (проверено на FrSky X-Lite Pro)
+-- F3K Timer 1.1 -- EdgeTX 2.11, ч/б экран 128x64 (проверено на FrSky X-Lite Pro)
 --
 --  Всё берётся из радио, скрипт показывает, озвучивает и настраивается:
 --   * Timer1 = секундомер полёта (сброс взлётным режимом — в радио)
@@ -38,13 +38,15 @@
 --
 --  Файлы положить в /SCRIPTS/TELEMETRY/ : f3k.lua, f3kscr.lua и f3kcfg.lua
 --  (экран и меню — отдельные модули, в памяти всегда ровно один)
---  Звуки        в /SOUNDS/ru/f3k/ : rstart.wav, rend.wav, tur.wav,
+--  Звуки        в /SOUNDS/ru/f3k/ или /SOUNDS/en/f3k/ (по языку голоса
+--                радио: ru — русские, любой другой — английские):
+--                                   rstart.wav, rend.wav, tur.wav,
 --                                   fai.wav, train.wav,
 --                                   режимы полёта: cruise, start, speed,
 --                                   therm, brake (таблица FM_SOUND)
 ---------------------------------------------------------------------
 
-local SND         = "/SOUNDS/ru/f3k/"
+local SND         = "/SOUNDS/ru/f3k/"   -- уточняется в initAll() по языку
 local ALT_SENSOR  = "Alt"
 local RXBT_SENSOR = "RxBt"
 local RSSI_SOURCE = "RSSI"
@@ -715,7 +717,19 @@ end
 
 -- ---------------------- интерфейс EdgeTX ---------------------------
 
+-- Папка фраз по языку голоса радио: числа радио берёт из пака этого языка,
+-- и фразы скрипта должны звучать на нём же. Нет API или ошибка — русский.
+local function voiceDir()
+  if getGeneralSettings == nil then return "/SOUNDS/ru/f3k/" end
+  local okS, gs = pcall(getGeneralSettings)
+  if not okS or type(gs) ~= "table" or gs.voice == nil or gs.voice == "ru" then
+    return "/SOUNDS/ru/f3k/"
+  end
+  return "/SOUNDS/en/f3k/"
+end
+
 local function initAll()
+  SND = voiceDir()
   FAI = true                         -- режим НИКОГДА не восстанавливается
   haveAlt, haveRx = false, false
   SRC.alt, SRC.rx, SRC.rssi = nil, nil, nil

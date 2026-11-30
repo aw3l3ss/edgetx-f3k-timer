@@ -224,6 +224,16 @@ _G.model = {
 }
 function H.lastSetTimer() return H.setTimers[#H.setTimers] end
 
+-- язык голоса радио: getGeneralSettings().voice ------------------------
+H.voice = "ru"
+H.noGeneralSettings = false     -- true: функции нет вовсе
+H.breakGeneralSettings = false  -- true: функция бросает ошибку
+local function generalSettings()
+  if H.breakGeneralSettings then error("boom") end
+  return { voice = H.voice, language = "en", imperial = 0 }
+end
+_G.getGeneralSettings = generalSettings
+
 -- звук -----------------------------------------------------------------
 local function say(s) H.sounds[#H.sounds+1] = s end
 _G.playFile     = function(f) say("file:" .. f) end
@@ -264,6 +274,7 @@ _G.io = {
 function H.load()
   H.drawn, H.items, H.fills, H.timers, H.sounds, H.altReads = {}, {}, {}, {}, {}, 0
   H.setTimers, H.resets = {}, 0
+  _G.getGeneralSettings = (not H.noGeneralSettings) and generalSettings or nil
   return assert(loadfile(H.SRC .. "f3k.lua"))()
 end
 return H

@@ -823,15 +823,43 @@ print("\n== 47. Метка версии в шапке настроек ==")
 -- По метке видно, что радио выполняет свежий код, а не старый .luac
 local s47 = H.load(); s47.init(); s47.run(0)
 s47.run(ENTER); s47.run(0)
-ok(scr():find("v1.0 ", 1, true) ~= nil, "header shows v1.0")
-ok(scr():find("v25", 1, true) == nil, "no stale v25 label")
+ok(scr():find("v1.1 ", 1, true) ~= nil, "header shows v1.1")
+ok(scr():find("v25", 1, true) == nil and scr():find("v1.0 ", 1, true) == nil,
+   "no stale version label")
 -- "SETTINGS" занимает x=2..38, "EXIT=SAVE" начинается с x=78; метка
--- "v1.0 12K" шириной 34 px в SMLSIZE стоит посередине: x=42, зазоры 4 и 3 px
+-- "v1.1 12K" шириной 34 px в SMLSIZE стоит посередине: x=42, зазоры 4 и 3 px
 local verX
 for _, it in ipairs(H.items) do
-  if it.s:find("^v1%.0 ") then verX = it.x end
+  if it.s:find("^v1%.1 ") then verX = it.x end
 end
 ok(verX == 42, "version label starts at x=42")
+-- трёхзначное число килобайт не помещается до EXIT=SAVE: показываем не больше 99K
+H.freeMem = 150000
+local s47b = H.load(); s47b.init(); s47b.run(0)
+s47b.run(ENTER); s47b.run(0)
+ok(scr():find("v1.1 99K", 1, true) ~= nil, "memory capped at 99K")
+ok(scr():find("146K", 1, true) == nil, "no 3-digit memory")
+H.freeMem = 12000
+
+print("\n== 48. Язык фраз по голосу радио ==")
+-- ru -> русские фразы, любой другой язык -> английские; без API -> ru, как в 1.0
+local function voiceCase(v, mode)
+  H.files = {}                                  -- настройки по умолчанию: SAY MODE вкл
+  H.voice = v
+  H.noGeneralSettings = mode == "none"
+  H.breakGeneralSettings = mode == "break"
+  local sv = H.load(); sv.init(); sv.run(0)
+end
+voiceCase("en"); ok(H.said("file:/SOUNDS/en/f3k/fai.wav"), "voice en -> en")
+voiceCase("ru"); ok(H.said("file:/SOUNDS/ru/f3k/fai.wav"), "voice ru -> ru")
+voiceCase("de"); ok(H.said("file:/SOUNDS/en/f3k/fai.wav"), "voice de -> en")
+voiceCase("en", "none")
+ok(H.said("file:/SOUNDS/ru/f3k/fai.wav"), "no getGeneralSettings -> ru")
+voiceCase("en", "break")
+ok(H.said("file:/SOUNDS/ru/f3k/fai.wav") and scr():find("ERR", 1, true) == nil,
+   "settings error -> ru, init survives")
+H.voice, H.noGeneralSettings, H.breakGeneralSettings = "ru", false, false
+H.files = {}
 
 print(string.format("\n%d passed, %d failed", pass, fail))
 os.exit(fail == 0 and 0 or 1)
